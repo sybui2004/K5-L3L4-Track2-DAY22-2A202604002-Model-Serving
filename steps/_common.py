@@ -32,14 +32,28 @@ def machine() -> dict:
                 if line.startswith("MemTotal"):
                     info["ram_gb"] = round(int(line.split()[1]) / 2**20)
                     break
-            gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True)
-            if gpu.returncode == 0 and gpu.stdout.strip():
-                info["gpu"] = gpu.stdout.strip().splitlines()[0]
+            _nvidia(info)
+        elif platform.system() == "Windows":
+            ps = ("$c=Get-CimInstance Win32_Processor | Select-Object -First 1; $m=Get-CimInstance Win32_ComputerSystem; "
+                  "Write-Output ($c.Name.Trim() + '|' + $m.TotalPhysicalMemory)")
+            out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace").stdout.strip()
+            chip, _, mem = out.rpartition("|")
+            if chip and mem.isdigit():
+                info["chip"] = chip
+                info["ram_gb"] = round(int(mem) / 2**30)
+            _nvidia(info)
         else:
             info["chip"] = platform.processor()
     except Exception:  # noqa: BLE001 - metadata is best effort
         pass
     return info
+
+
+def _nvidia(info: dict) -> None:
+    gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True)
+    if gpu.returncode == 0 and gpu.stdout.strip():
+        info["gpu"] = gpu.stdout.strip().splitlines()[0]
 
 
 def stamp(engine: str, **extra) -> dict:

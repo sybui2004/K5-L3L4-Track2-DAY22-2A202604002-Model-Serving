@@ -208,3 +208,109 @@ def test_vi_tasks_have_unique_ids_and_answerable_notes():
             assert t["answer"] in t["note"]  # the key is in the note, not in the model's memory
         if t["kind"] == "depot_city":
             assert t["answer"] in t["note"]
+
+
+# ---------------------------------------------------------------- Windows portability
+def test_find_adds_exe_suffix_on_windows(tmp_path, monkeypatch):
+    from servekit import server
+    (tmp_path / "llama-server.exe").write_bytes(b"")
+    monkeypatch.setenv("LLAMA_BIN_DIR", str(tmp_path))
+    monkeypatch.setattr(server, "IS_WINDOWS", True)
+    monkeypatch.setattr(server.shutil, "which", lambda b: None)
+    assert server.find("llama-server") == str(tmp_path / "llama-server.exe")
+
+
+def test_stop_uses_terminate_on_windows(monkeypatch):
+    from servekit import server
+    calls = []
+
+    class P:
+        def send_signal(self, s): raise ValueError("Unsupported signal")
+        def terminate(self): calls.append("terminate")
+        def wait(self, timeout=None): calls.append("wait"); return 0
+        def kill(self): calls.append("kill")
+    monkeypatch.setattr(server, "IS_WINDOWS", True)
+    server.stop(P())
+    assert calls == ["terminate", "wait"]
+
+
+def test_stop_kills_when_wait_times_out(monkeypatch):
+    import subprocess
+    from servekit import server
+    calls = []
+
+    class P:
+        def send_signal(self, s): calls.append("sigint")
+        def terminate(self): calls.append("terminate")
+        def wait(self, timeout=None): raise subprocess.TimeoutExpired("x", timeout)
+        def kill(self): calls.append("kill")
+    monkeypatch.setattr(server, "IS_WINDOWS", False)
+    server.stop(P(), timeout=0.01)
+    assert calls == ["sigint", "kill"]
+
+
+def test_machine_on_windows_reports_cpu_ram_gpu(monkeypatch):
+    sys.path.insert(0, str(ROOT / "steps"))
+    import _common
+    monkeypatch.setattr(_common.platform, "system", lambda: "Windows")
+
+    def fake_run(cmd, **kw):
+        class R:
+            returncode = 0
+        s = " ".join(cmd)
+        R.stdout = ("NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB\n" if "nvidia-smi" in s
+                    else "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz|34047500288\n")
+        return R
+    monkeypatch.setattr(_common.subprocess, "run", fake_run)
+    info = _common.machine()
+    assert info["chip"].startswith("11th Gen Intel")
+    assert info["ram_gb"] == 32
+    assert info["gpu"].startswith("NVIDIA GeForce RTX 3050")
+
+
+def test_quant_subprocess_calls_decode_utf8():
+    src = (ROOT / "steps" / "3_quant.py").read_text(encoding="utf-8")
+    assert src.count("subprocess.run(") == src.count('encoding="utf-8", errors="replace"') == 3
+
+
+def test_fetch_keeps_partial_download_when_stream_ends_early(tmp_path, monkeypatch):
+    import io
+    sys.path.insert(0, str(ROOT / "tools"))
+    import get_models
+    monkeypatch.setattr(get_models, "DEST", tmp_path)
+    monkeypatch.setitem(get_models.FILES, "x.gguf", ("r/x", 10, "0" * 64))
+
+    class Resp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    monkeypatch.setattr(get_models.urllib.request, "urlopen", lambda req, timeout=60: Resp(b"12345"))
+    with pytest.raises(SystemExit, match="5/10|tiếp"):
+        get_models.fetch("x.gguf")
+    assert (tmp_path / "x.gguf.part").read_bytes() == b"12345"
+
+
+def test_server_argv_appends_env_extra_flags(monkeypatch):
+    from servekit import server
+    monkeypatch.setattr(server, "find", lambda b: "llama-server")
+    monkeypatch.setenv("N22_SERVER_EXTRA", "-ngl 99 -fit off")
+    argv = server.server_argv("m.gguf", 8792, 16384, 4, ["--cache-reuse", "0"], verbose=False)
+    assert argv[:9] == ["llama-server", "-m", "m.gguf", "-c", "16384", "-np", "4", "--port", "8792"]
+    assert argv[-6:] == ["--cache-reuse", "0", "-ngl", "99", "-fit", "off"]
+    monkeypatch.delenv("N22_SERVER_EXTRA")
+    assert server.server_argv("m.gguf", 8792, 4096, 1, None, verbose=True)[-1] == "-v"
+
+
+def test_machine_on_windows_keeps_gpu_when_powershell_fails(monkeypatch):
+    sys.path.insert(0, str(ROOT / "steps"))
+    import _common
+    monkeypatch.setattr(_common.platform, "system", lambda: "Windows")
+
+    def fake_run(cmd, **kw):
+        class R:
+            returncode = 0
+        R.stdout = "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB\n" if "nvidia-smi" in " ".join(cmd) else ""
+        return R
+    monkeypatch.setattr(_common.subprocess, "run", fake_run)
+    info = _common.machine()
+    assert info["gpu"].startswith("NVIDIA GeForce RTX 3050")
+    assert "ram_gb" not in info

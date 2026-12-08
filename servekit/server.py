@@ -10,12 +10,16 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
+IS_WINDOWS = os.name == "nt"
+
 
 def find(binary: str) -> str:
     """Find a llama.cpp binary: $LLAMA_BIN_DIR first, then PATH."""
     d = os.environ.get("LLAMA_BIN_DIR")
-    if d and (Path(d) / binary).exists():
-        return str(Path(d) / binary)
+    if d:
+        for name in (binary, binary + ".exe") if IS_WINDOWS else (binary,):
+            if (Path(d) / name).exists():
+                return str(Path(d) / name)
     p = shutil.which(binary)
     if not p:
         raise SystemExit(
@@ -41,6 +45,13 @@ def healthy(url: str) -> bool:
         return False
 
 
+def server_argv(model: str, port: int, ctx: int, parallel: int, extra: list[str] | None, verbose: bool) -> list[str]:
+    """llama-server argv; $N22_SERVER_EXTRA (e.g. "-ngl 99 -fit off") is appended so a run can forbid silent partial offload."""
+    return ([find("llama-server"), "-m", model, "-c", str(ctx), "-np", str(parallel), "--port", str(port),
+             "--host", "127.0.0.1", "--no-webui"] + (["-v"] if verbose else []) + list(extra or [])
+            + os.environ.get("N22_SERVER_EXTRA", "").split())
+
+
 @contextmanager
 def llama_server(model: str, port: int = 8792, ctx: int = 4096, parallel: int = 1, extra: list[str] | None = None,
                  log: str | Path = "results/logs/server.log", verbose: bool = False, wait_s: float = 180):
@@ -48,8 +59,7 @@ def llama_server(model: str, port: int = 8792, ctx: int = 4096, parallel: int = 
     url = f"http://127.0.0.1:{port}"
     if healthy(url):
         raise SystemExit(f"Port {port} đang có server khác chạy. Tắt nó hoặc dùng --port khác.")
-    argv = [find("llama-server"), "-m", model, "-c", str(ctx), "-np", str(parallel), "--port", str(port),
-            "--host", "127.0.0.1", "--no-webui"] + (["-v"] if verbose else []) + list(extra or [])
+    argv = server_argv(model, port, ctx, parallel, extra, verbose)
     log = Path(log)
     log.parent.mkdir(parents=True, exist_ok=True)
     fh = open(log, "w", encoding="utf-8")
@@ -66,9 +76,17 @@ def llama_server(model: str, port: int = 8792, ctx: int = 4096, parallel: int = 
             time.sleep(0.4)
         yield url, argv
     finally:
-        proc.send_signal(signal.SIGINT)
-        try:
-            proc.wait(timeout=20)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        stop(proc)
         fh.close()
+
+
+def stop(proc: subprocess.Popen, timeout: float = 20) -> None:
+    """Ask the server to exit (SIGINT on POSIX; Windows has no SIGINT for child processes), kill it if it hangs."""
+    if IS_WINDOWS:
+        proc.terminate()
+    else:
+        proc.send_signal(signal.SIGINT)
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
