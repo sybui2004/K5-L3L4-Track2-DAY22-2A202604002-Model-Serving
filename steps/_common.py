@@ -36,8 +36,11 @@ def machine() -> dict:
         elif platform.system() == "Windows":
             ps = ("$c=Get-CimInstance Win32_Processor | Select-Object -First 1; $m=Get-CimInstance Win32_ComputerSystem; "
                   "Write-Output ($c.Name.Trim() + '|' + $m.TotalPhysicalMemory)")
-            out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True,
-                                 encoding="utf-8", errors="replace").stdout.strip()
+            try:
+                out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True,
+                                     encoding="utf-8", errors="replace").stdout.strip()
+            except OSError:  # no powershell.exe on PATH: still record the GPU below
+                out = ""
             chip, _, mem = out.rpartition("|")
             if chip and mem.isdigit():
                 info["chip"] = chip

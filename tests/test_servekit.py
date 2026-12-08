@@ -314,3 +314,30 @@ def test_machine_on_windows_keeps_gpu_when_powershell_fails(monkeypatch):
     info = _common.machine()
     assert info["gpu"].startswith("NVIDIA GeForce RTX 3050")
     assert "ram_gb" not in info
+
+
+def test_server_argv_keeps_quoted_windows_path_in_env_extra(monkeypatch):
+    from servekit import server
+    monkeypatch.setattr(server, "find", lambda b: "llama-server")
+    monkeypatch.setattr(server, "IS_WINDOWS", True)
+    monkeypatch.setenv("N22_SERVER_EXTRA", r'--lora "C:\Model Files\adapter.gguf" -ngl 99')
+    argv = server.server_argv("m.gguf", 8792, 4096, 1, None, verbose=False)
+    assert argv[-4:] == ["--lora", r"C:\Model Files\adapter.gguf", "-ngl", "99"]
+
+
+def test_machine_on_windows_keeps_gpu_when_powershell_missing(monkeypatch):
+    sys.path.insert(0, str(ROOT / "steps"))
+    import _common
+    monkeypatch.setattr(_common.platform, "system", lambda: "Windows")
+
+    def fake_run(cmd, **kw):
+        if cmd[0] == "powershell":
+            raise FileNotFoundError("powershell")
+
+        class R:
+            returncode = 0
+            stdout = "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB\n"
+        return R
+    monkeypatch.setattr(_common.subprocess, "run", fake_run)
+    info = _common.machine()
+    assert info["gpu"].startswith("NVIDIA GeForce RTX 3050")

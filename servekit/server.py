@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
 import signal
 import subprocess
@@ -45,11 +46,19 @@ def healthy(url: str) -> bool:
         return False
 
 
+def env_extra() -> list[str]:
+    """$N22_SERVER_EXTRA as argv: quotes group words; on Windows backslashes in paths are kept as-is."""
+    raw = os.environ.get("N22_SERVER_EXTRA", "")
+    if not IS_WINDOWS:
+        return shlex.split(raw)
+    return [t[1:-1] if len(t) > 1 and t[0] == t[-1] and t[0] in "\"'" else t for t in shlex.split(raw, posix=False)]
+
+
 def server_argv(model: str, port: int, ctx: int, parallel: int, extra: list[str] | None, verbose: bool) -> list[str]:
     """llama-server argv; $N22_SERVER_EXTRA (e.g. "-ngl 99 -fit off") is appended so a run can forbid silent partial offload."""
     return ([find("llama-server"), "-m", model, "-c", str(ctx), "-np", str(parallel), "--port", str(port),
              "--host", "127.0.0.1", "--no-webui"] + (["-v"] if verbose else []) + list(extra or [])
-            + os.environ.get("N22_SERVER_EXTRA", "").split())
+            + env_extra())
 
 
 @contextmanager
