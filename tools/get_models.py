@@ -29,12 +29,14 @@ FILES = {
     "Qwen3-8B-Q8_0.gguf": ("Qwen/Qwen3-8B-GGUF", 8709518112, "408b955510e196121c1c375201744783b5c9a43c7956d73fc78df54c66e883d6"),
     "Qwen3-1.7B-Q4_K_M.gguf": ("unsloth/Qwen3-1.7B-GGUF", 1107409472, "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"),
     "Qwen3-1.7B-Q8_0.gguf": ("unsloth/Qwen3-1.7B-GGUF", 1834426944, "0becaa825564295d82e9af4d008bca5f8b7f5f73bf1c6a0b58f7c53ef26b47fd"),
+    "Qwen3-1.7B-BF16.gguf": ("unsloth/Qwen3-1.7B-GGUF", 3447349568, "3412cc86f04dd7b49cb5fe05249690a95d643ee0f1f980cd5e777a8f40eb37f9"),
     "Qwen3-0.6B-BF16.gguf": ("unsloth/Qwen3-0.6B-GGUF", 1198182848, "f9c9f1d3c1e21755b82d4e165f88dbbbd4355646d632fb5d6cef7c66ed4ee04e"),
 }
 TIERS = {
     "16gb": ["Qwen3-8B-Q4_K_M.gguf", "Qwen3-8B-Q8_0.gguf"],
     "8gb": ["Qwen3-1.7B-Q4_K_M.gguf", "Qwen3-1.7B-Q8_0.gguf"],
     "smoke": ["Qwen3-0.6B-BF16.gguf"],
+    "8gb-base": ["Qwen3-1.7B-BF16.gguf"],   # 16-bit base for self-computed KLD logits (no GV .kld file)
 }
 
 
@@ -62,6 +64,8 @@ def fetch(name: str) -> Path:
             got += len(chunk)
             print(f"\r  {got / size * 100:5.1f} %", end="", flush=True)
     print()
+    if got < size:  # the stream ended early without an error: keep the .part so the next run resumes
+        raise SystemExit(f"✗ {name}: kết nối đóng sớm ({got}/{size} byte). Đã giữ file .part, chạy lại lệnh để tải tiếp.")
     print("  kiểm sha256 …", end="", flush=True)
     if sha256(part) != digest:
         part.unlink()

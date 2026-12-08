@@ -1,6 +1,6 @@
 {
- "max_mean_kld": null,
- "min_same_top_pct": null,
- "max_vi_drop_pts": null,
- "why": ""
+ "max_mean_kld": 0.05,
+ "min_same_top_pct": 90,
+ "max_vi_drop_pts": 7,
+ "why": "1.7B lớn hơn 0.6B nên chặt hơn GV ở KLD/top-1; cho tụt tối đa 2/30 câu tiếng Việt vì 30 câu thì 1 câu đã là 3,3 điểm nhiễu."
 }

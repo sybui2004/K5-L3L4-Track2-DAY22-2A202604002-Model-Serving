@@ -1,0 +1,874 @@
+{
+ "created": "2026-12-08T17:27:25+0700",
+ "engine": "llama.cpp version: 1.1.1-dev (build 12977, commit 1579b0254) built with Clang 22.1.8 for Windows x86_64",
+ "machine": {
+  "os": "Windows 10",
+  "arch": "AMD64",
+  "python": "3.11.0",
+  "chip": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+  "ram_gb": 32,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB"
+ },
+ "gate_thresholds": {
+  "max_mean_kld": 0.05,
+  "min_same_top_pct": 90,
+  "max_vi_drop_pts": 7,
+  "why": "1.7B lớn hơn 0.6B nên chặt hơn GV ở KLD/top-1; cho tụt tối đa 2/30 câu tiếng Việt vì 30 câu thì 1 câu đã là 3,3 điểm nhiễu.",
+  "file_edited": "2026-12-08T16:58:24"
+ },
+ "kld_base": "Qwen3-1.7B-BF16.kld",
+ "rows": [
+  {
+   "model": "Qwen3-1.7B-Q4_K_M.gguf",
+   "size_gib": 1.0313554406166077,
+   "pp512_tok_s": 4218.865349,
+   "pp512_std": 41.541371,
+   "tg128_tok_s": 100.746748,
+   "tg128_std": 0.395724,
+   "tg128_samples": [
+    100.991,
+    101.193,
+    100.888,
+    100.361,
+    100.301
+   ],
+   "repeats": 5,
+   "model_type": "qwen3 1.7B Q4_K - Medium",
+   "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+   "kld": {
+    "mean_kld": 0.0201,
+    "kld_99": 0.259805,
+    "same_top_pct": 90.343,
+    "ppl_q": 5.599188,
+    "ppl_base": 5.516306,
+    "ppl_ratio": 1.015025,
+    "ctx": 512,
+    "chunks": 8,
+    "log": "results\\logs\\kld-Qwen3-1.7B-Q4_K_M.log"
+   },
+   "vi": {
+    "n": 30,
+    "correct": 21,
+    "score_pct": 70.0,
+    "items": [
+     {
+      "id": "vi00",
+      "kind": "weight_sum",
+      "ok": false,
+      "answer": "910",
+      "output": "1010",
+      "error": ""
+     },
+     {
+      "id": "vi01",
+      "kind": "plate",
+      "ok": true,
+      "answer": "51C-205.66",
+      "output": "51C-205.66",
+      "error": ""
+     },
+     {
+      "id": "vi02",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Cần Thơ",
+      "output": "Cần Thơ",
+      "error": ""
+     },
+     {
+      "id": "vi03",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi04",
+      "kind": "status",
+      "ok": true,
+      "answer": "chờ lấy hàng",
+      "output": "chờ lấy hàng",
+      "error": ""
+     },
+     {
+      "id": "vi05",
+      "kind": "overload",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi06",
+      "kind": "count",
+      "ok": true,
+      "answer": "6",
+      "output": "6",
+      "error": ""
+     },
+     {
+      "id": "vi07",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "969",
+      "output": "969",
+      "error": ""
+     },
+     {
+      "id": "vi08",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "16:45",
+      "output": "15:15 + 1.5 giờ = 16:45",
+      "error": ""
+     },
+     {
+      "id": "vi09",
+      "kind": "medical",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi10",
+      "kind": "weight_sum",
+      "ok": false,
+      "answer": "1846",
+      "output": "2846",
+      "error": ""
+     },
+     {
+      "id": "vi11",
+      "kind": "plate",
+      "ok": true,
+      "answer": "36K-226.84",
+      "output": "36K-226.84",
+      "error": ""
+     },
+     {
+      "id": "vi12",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Hà Nội",
+      "output": "Hà Nội",
+      "error": ""
+     },
+     {
+      "id": "vi13",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi14",
+      "kind": "status",
+      "ok": true,
+      "answer": "đã giao",
+      "output": "đã giao",
+      "error": ""
+     },
+     {
+      "id": "vi15",
+      "kind": "overload",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi16",
+      "kind": "count",
+      "ok": true,
+      "answer": "5",
+      "output": "5",
+      "error": ""
+     },
+     {
+      "id": "vi17",
+      "kind": "phone3",
+      "ok": false,
+      "answer": "083",
+      "output": "833",
+      "error": ""
+     },
+     {
+      "id": "vi18",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "14:45",
+      "output": "14:00 + 45 phút = 14:45",
+      "error": ""
+     },
+     {
+      "id": "vi19",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi20",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1674",
+      "output": "232+747+695=1674",
+      "error": ""
+     },
+     {
+      "id": "vi21",
+      "kind": "plate",
+      "ok": true,
+      "answer": "43H-423.61",
+      "output": "43H-423.61",
+      "error": ""
+     },
+     {
+      "id": "vi22",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Đà Nẵng",
+      "output": "Đà Nẵng",
+      "error": ""
+     },
+     {
+      "id": "vi23",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi24",
+      "kind": "status",
+      "ok": true,
+      "answer": "giao thất bại",
+      "output": "giao thất bại",
+      "error": ""
+     },
+     {
+      "id": "vi25",
+      "kind": "overload",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi26",
+      "kind": "count",
+      "ok": true,
+      "answer": "4",
+      "output": "4",
+      "error": ""
+     },
+     {
+      "id": "vi27",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "716",
+      "output": "716",
+      "error": ""
+     },
+     {
+      "id": "vi28",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "11:30",
+      "output": "10:00 + 1.5 giờ = 11:30",
+      "error": ""
+     },
+     {
+      "id": "vi29",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     }
+    ]
+   },
+   "gate": {
+    "vi_drop_pts_vs_ref": 0.0,
+    "reference": "Qwen3-1.7B-BF16.gguf",
+    "door1_kld": true,
+    "door2_long_context": null,
+    "door3_vi_tasks": true,
+    "pass": true
+   }
+  },
+  {
+   "model": "Qwen3-1.7B-Q8_0.gguf",
+   "size_gib": 1.7084432244300842,
+   "pp512_tok_s": 4452.412544,
+   "pp512_std": 59.756053,
+   "tg128_tok_s": 76.924071,
+   "tg128_std": 0.071536,
+   "tg128_samples": [
+    77.0067,
+    76.8246,
+    76.9324,
+    76.971,
+    76.8857
+   ],
+   "repeats": 5,
+   "model_type": "qwen3 1.7B Q8_0",
+   "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+   "kld": {
+    "mean_kld": 0.00125,
+    "kld_99": 0.010647,
+    "same_top_pct": 97.5,
+    "ppl_q": 5.523099,
+    "ppl_base": 5.516306,
+    "ppl_ratio": 1.001231,
+    "ctx": 512,
+    "chunks": 8,
+    "log": "results\\logs\\kld-Qwen3-1.7B-Q8_0.log"
+   },
+   "vi": {
+    "n": 30,
+    "correct": 22,
+    "score_pct": 73.33333333333333,
+    "items": [
+     {
+      "id": "vi00",
+      "kind": "weight_sum",
+      "ok": false,
+      "answer": "910",
+      "output": "1010",
+      "error": ""
+     },
+     {
+      "id": "vi01",
+      "kind": "plate",
+      "ok": true,
+      "answer": "51C-205.66",
+      "output": "51C-205.66",
+      "error": ""
+     },
+     {
+      "id": "vi02",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Cần Thơ",
+      "output": "Cần Thơ",
+      "error": ""
+     },
+     {
+      "id": "vi03",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "Có.",
+      "error": ""
+     },
+     {
+      "id": "vi04",
+      "kind": "status",
+      "ok": true,
+      "answer": "chờ lấy hàng",
+      "output": "chờ lấy hàng",
+      "error": ""
+     },
+     {
+      "id": "vi05",
+      "kind": "overload",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi06",
+      "kind": "count",
+      "ok": true,
+      "answer": "6",
+      "output": "6",
+      "error": ""
+     },
+     {
+      "id": "vi07",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "969",
+      "output": "969",
+      "error": ""
+     },
+     {
+      "id": "vi08",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "16:45",
+      "output": "15:15 + 90 phút = 16:45",
+      "error": ""
+     },
+     {
+      "id": "vi09",
+      "kind": "medical",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi10",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1846",
+      "output": "736 + 365 + 745 = 1846",
+      "error": ""
+     },
+     {
+      "id": "vi11",
+      "kind": "plate",
+      "ok": true,
+      "answer": "36K-226.84",
+      "output": "36K-226.84",
+      "error": ""
+     },
+     {
+      "id": "vi12",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Hà Nội",
+      "output": "Hà Nội",
+      "error": ""
+     },
+     {
+      "id": "vi13",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "Có.",
+      "error": ""
+     },
+     {
+      "id": "vi14",
+      "kind": "status",
+      "ok": true,
+      "answer": "đã giao",
+      "output": "đã giao",
+      "error": ""
+     },
+     {
+      "id": "vi15",
+      "kind": "overload",
+      "ok": false,
+      "answer": "không",
+      "output": "Có.",
+      "error": ""
+     },
+     {
+      "id": "vi16",
+      "kind": "count",
+      "ok": true,
+      "answer": "5",
+      "output": "5",
+      "error": ""
+     },
+     {
+      "id": "vi17",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "083",
+      "output": "083",
+      "error": ""
+     },
+     {
+      "id": "vi18",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "14:45",
+      "output": "14:00 + 45 phút = 14:45",
+      "error": ""
+     },
+     {
+      "id": "vi19",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi20",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1674",
+      "output": "232 + 747 + 695 = 1674",
+      "error": ""
+     },
+     {
+      "id": "vi21",
+      "kind": "plate",
+      "ok": true,
+      "answer": "43H-423.61",
+      "output": "43H-423.61",
+      "error": ""
+     },
+     {
+      "id": "vi22",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Đà Nẵng",
+      "output": "Đà Nẵng",
+      "error": ""
+     },
+     {
+      "id": "vi23",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi24",
+      "kind": "status",
+      "ok": true,
+      "answer": "giao thất bại",
+      "output": "Giao thất bại",
+      "error": ""
+     },
+     {
+      "id": "vi25",
+      "kind": "overload",
+      "ok": true,
+      "answer": "có",
+      "output": "Có.",
+      "error": ""
+     },
+     {
+      "id": "vi26",
+      "kind": "count",
+      "ok": true,
+      "answer": "4",
+      "output": "4",
+      "error": ""
+     },
+     {
+      "id": "vi27",
+      "kind": "phone3",
+      "ok": false,
+      "answer": "716",
+      "output": "171",
+      "error": ""
+     },
+     {
+      "id": "vi28",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "11:30",
+      "output": "10:00 + 90 phút = 11:30",
+      "error": ""
+     },
+     {
+      "id": "vi29",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     }
+    ]
+   },
+   "gate": {
+    "vi_drop_pts_vs_ref": -3.3333333333333286,
+    "reference": "Qwen3-1.7B-BF16.gguf",
+    "door1_kld": true,
+    "door2_long_context": null,
+    "door3_vi_tasks": true,
+    "pass": true
+   }
+  },
+  {
+   "model": "Qwen3-1.7B-BF16.gguf",
+   "size_gib": 3.2105944752693176,
+   "pp512_tok_s": 3094.345237,
+   "pp512_std": 86.064785,
+   "tg128_tok_s": 44.691546,
+   "tg128_std": 0.048655,
+   "tg128_samples": [
+    44.7213,
+    44.7528,
+    44.6355,
+    44.6974,
+    44.6507
+   ],
+   "repeats": 5,
+   "model_type": "qwen3 1.7B BF16",
+   "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+   "kld": {
+    "mean_kld": -0.0,
+    "kld_99": 3.8e-05,
+    "same_top_pct": 100.0,
+    "ppl_q": 5.520719,
+    "ppl_base": 5.516306,
+    "ppl_ratio": 1.0008,
+    "ctx": 512,
+    "chunks": 8,
+    "log": "results\\logs\\kld-Qwen3-1.7B-BF16.log"
+   },
+   "vi": {
+    "n": 30,
+    "correct": 21,
+    "score_pct": 70.0,
+    "items": [
+     {
+      "id": "vi00",
+      "kind": "weight_sum",
+      "ok": false,
+      "answer": "910",
+      "output": "1010",
+      "error": ""
+     },
+     {
+      "id": "vi01",
+      "kind": "plate",
+      "ok": true,
+      "answer": "51C-205.66",
+      "output": "51C-205.66",
+      "error": ""
+     },
+     {
+      "id": "vi02",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Cần Thơ",
+      "output": "Cần Thơ",
+      "error": ""
+     },
+     {
+      "id": "vi03",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi04",
+      "kind": "status",
+      "ok": true,
+      "answer": "chờ lấy hàng",
+      "output": "chờ lấy hàng",
+      "error": ""
+     },
+     {
+      "id": "vi05",
+      "kind": "overload",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi06",
+      "kind": "count",
+      "ok": true,
+      "answer": "6",
+      "output": "6",
+      "error": ""
+     },
+     {
+      "id": "vi07",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "969",
+      "output": "969",
+      "error": ""
+     },
+     {
+      "id": "vi08",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "16:45",
+      "output": "15:15 + 90 phút = 16:45",
+      "error": ""
+     },
+     {
+      "id": "vi09",
+      "kind": "medical",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi10",
+      "kind": "weight_sum",
+      "ok": false,
+      "answer": "1846",
+      "output": "2846",
+      "error": ""
+     },
+     {
+      "id": "vi11",
+      "kind": "plate",
+      "ok": true,
+      "answer": "36K-226.84",
+      "output": "36K-226.84",
+      "error": ""
+     },
+     {
+      "id": "vi12",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Hà Nội",
+      "output": "Hà Nội",
+      "error": ""
+     },
+     {
+      "id": "vi13",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi14",
+      "kind": "status",
+      "ok": true,
+      "answer": "đã giao",
+      "output": "đã giao",
+      "error": ""
+     },
+     {
+      "id": "vi15",
+      "kind": "overload",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi16",
+      "kind": "count",
+      "ok": true,
+      "answer": "5",
+      "output": "5",
+      "error": ""
+     },
+     {
+      "id": "vi17",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "083",
+      "output": "083",
+      "error": ""
+     },
+     {
+      "id": "vi18",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "14:45",
+      "output": "14:00 + 45 phút = 14:45",
+      "error": ""
+     },
+     {
+      "id": "vi19",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi20",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1674",
+      "output": "232 + 747 + 695 = 1674",
+      "error": ""
+     },
+     {
+      "id": "vi21",
+      "kind": "plate",
+      "ok": true,
+      "answer": "43H-423.61",
+      "output": "43H-423.61",
+      "error": ""
+     },
+     {
+      "id": "vi22",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Đà Nẵng",
+      "output": "Đà Nẵng",
+      "error": ""
+     },
+     {
+      "id": "vi23",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi24",
+      "kind": "status",
+      "ok": true,
+      "answer": "giao thất bại",
+      "output": "giao thất bại",
+      "error": ""
+     },
+     {
+      "id": "vi25",
+      "kind": "overload",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi26",
+      "kind": "count",
+      "ok": true,
+      "answer": "4",
+      "output": "4",
+      "error": ""
+     },
+     {
+      "id": "vi27",
+      "kind": "phone3",
+      "ok": false,
+      "answer": "716",
+      "output": "171",
+      "error": ""
+     },
+     {
+      "id": "vi28",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "11:30",
+      "output": "10:00 + 90 phút = 11:30",
+      "error": ""
+     },
+     {
+      "id": "vi29",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     }
+    ]
+   },
+   "gate": {
+    "vi_drop_pts_vs_ref": 0.0,
+    "reference": "Qwen3-1.7B-BF16.gguf",
+    "door1_kld": true,
+    "door2_long_context": null,
+    "door3_vi_tasks": true,
+    "pass": true
+   }
+  }
+ ]
+}

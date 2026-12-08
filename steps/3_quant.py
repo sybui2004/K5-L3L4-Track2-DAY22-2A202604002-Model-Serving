@@ -48,7 +48,7 @@ def read_gate() -> dict:
 
 def bench(model: str, repeats: int) -> dict:
     out = subprocess.run([find("llama-bench"), "-m", model, "-p", "512", "-n", "128", "-r", str(repeats), "-o", "json"],
-                         capture_output=True, text=True, timeout=1800)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
     if out.returncode != 0:
         raise SystemExit(f"llama-bench lỗi:\n{out.stderr[-1500:]}")
     rows = json.loads(out.stdout)
@@ -63,7 +63,7 @@ _NUM = r"([-\d.]+)"
 
 def kld(model: str, base: str, ctx: int, chunks: int, log: Path) -> dict:
     cmd = [find("llama-perplexity"), "-m", model, "--kl-divergence-base", base, "--kl-divergence", "-c", str(ctx), "--chunks", str(chunks)]
-    out = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+    out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(out.stdout + out.stderr, encoding="utf-8")
     t = out.stdout + out.stderr
@@ -80,7 +80,7 @@ def kld(model: str, base: str, ctx: int, chunks: int, log: Path) -> dict:
 def make_base(base_model: str, ctx: int, chunks: int, out: Path) -> str:
     print(f"… tính base logits từ {Path(base_model).name} ({chunks} chunk × {ctx} token)")
     subprocess.run([find("llama-perplexity"), "-m", base_model, "-f", str(DATA / "kld_text.txt"), "-c", str(ctx), "--chunks", str(chunks),
-                    "--kl-divergence-base", str(out)], capture_output=True, text=True, timeout=7200, check=True)
+                    "--kl-divergence-base", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7200, check=True)
     return str(out)
 
 
