@@ -77,7 +77,15 @@ Quant tăng tốc **decode**: 44,7 → 76,9 → 100,7 t/s, vì decode bị giớ
 
 ## 4 · Knee
 
-Open-loop Poisson (seed 22), 20 request mỗi mức, cùng một chuỗi đến cho mọi mức; input ≈ 3k token với prefix chung đã warm-up trong mọi slot, output cố định 32 token (`ignore_eos`), `-c = 4096 × -np`. Mọi lượt chạy với `-ngl 99 -fit off` (xem Giới hạn) để chắc chắn 29/29 layer ở GPU.
+Open-loop Poisson (seed 22), 20 request mỗi mức, cùng một chuỗi đến cho mọi mức; input ≈ 3k token với prefix chung đã warm-up trong mọi slot, output cố định 32 token (`ignore_eos`), `-c = 4096 × -np`. Mọi lượt chạy với `-ngl 99 -fit off`. Lý do: với fit mặc định, b12977 chỉ đưa 22/29 layer của Q4_K_M lên GPU ở `-np 4` mà không báo gì. Log `-v` của đúng ba cấu hình sweep:
+
+| `-np` | `-c` | Dòng log | KV trên GPU |
+|---|---|---|---|
+| 1 | 4096 | `load_tensors: offloaded 29/29 layers to GPU` | `CUDA0 KV buffer size = 448.00 MiB` |
+| 2 | 8192 | `load_tensors: offloaded 29/29 layers to GPU` | `CUDA0 KV buffer size = 896.00 MiB` |
+| 4 | 16384 | `load_tensors: offloaded 29/29 layers to GPU` | `CUDA0 KV buffer size = 1792.00 MiB` |
+
+Bảng đầy đủ cho mọi task, kể cả đối chứng fit mặc định (Q4_K_M 22/29, Q8_0 17/29 ở `-np 4`), nằm trong [`results/offload_check.md`](../results/offload_check.md).
 
 | rate (req/s) | p95 TTFT `-np 1` | p95 TTFT `-np 2` | p95 TTFT `-np 4` |
 |---|---|---|---|
@@ -101,6 +109,6 @@ Giá của việc thêm slot là ITL: ITL p50 lúc tải nhẹ 12 → 14 → 15 
 - **Q4_K_M qua cửa 1 sát ngưỡng** (90,34 % so với 90 %); với tập KLD lớn hơn, kết quả có thể đổi.
 - **30 task tiếng Việt** chỉ đủ thấy chênh lớn; ±1 câu là nhiễu. Cửa 2 (context dài) chưa đo.
 - **Sweep:** 20 request mỗi mức nên p95 là giá trị thứ 19. Mỗi mức chỉ đo một lần và các knee đều sát ngưỡng ổn định (xem mục 4), nên chênh +25 % giữa `-np 4` và `-np 1/2` chỉ dựa trên một lượt chạy. Knee của Q8_0 chưa đo.
-- **VRAM trống khi máy rảnh chỉ còn 3.308 MiB (3,23 GiB) / 4.096 MiB**, theo log của llama.cpp; WDDM giữ phần còn lại. llama.cpp b12977 mặc định giữ thêm 1 GB trống và tự giảm số layer lên GPU khi không vừa: ở `-np 4`, Q4_K_M chỉ còn 22/29 layer, Q8_0 17/29, mà không báo lỗi. Vì vậy sweep chạy với `-ngl 99 -fit off`, và driver NVIDIA đặt "CUDA Sysmem Fallback Policy = Prefer No Sysmem Fallback" cho thư mục llama.cpp, để không có layer nào lặng lẽ chạy ở CPU hay RAM chung. Task 1 có `offloaded 29/29` ngay trong `results/logs/kv-*.log`. Với task 2 (`-c 8192 -np 1`), KLD/30 task của Q4/Q8 và sweep `-np 1/2/4`, log đo không chạy `-v`. Số layer được kiểm bằng lượt chạy lại riêng có `-v` với cùng cấu hình: Q4/Q8 đều 29/29, BF16 14/29 (perplexity) và 15/29 (server). Các log kiểm tra này không nằm trong `results/`. Cài đặt driver do người dùng chọn qua giao diện NVIDIA; trong lúc đo chưa có cách nào ghi lại được là nó đang bật.
+- **VRAM trống khi máy rảnh chỉ còn 3.308 MiB (3,23 GiB) / 4.096 MiB**, theo log của llama.cpp; WDDM giữ phần còn lại. llama.cpp b12977 mặc định giữ thêm 1 GB trống và tự giảm số layer lên GPU khi không vừa: ở `-np 4`, Q4_K_M chỉ còn 22/29 layer, Q8_0 17/29, mà không báo lỗi. Vì vậy sweep chạy với `-ngl 99 -fit off`, và driver NVIDIA đặt "CUDA Sysmem Fallback Policy = Prefer No Sysmem Fallback" cho thư mục llama.cpp, để không có layer nào lặng lẽ chạy ở CPU hay RAM chung. Task 1 có `offloaded 29/29` ngay trong `results/logs/kv-*.log`. Với task 2 (`-c 8192 -np 1`), KLD/30 task của Q4/Q8 và sweep `-np 1/2/4`, log đo không chạy `-v`. Số layer được kiểm bằng lượt chạy lại riêng có `-v` với cùng cấu hình: Q4/Q8 đều 29/29, BF16 14/29 (perplexity) và 15/29 (server). Các dòng log nguyên văn, kèm cấu hình, nằm trong [`results/offload_check.md`](../results/offload_check.md). Cài đặt driver do người dùng chọn qua giao diện NVIDIA; trong lúc đo chưa có cách nào ghi lại được là nó đang bật.
 - **Laptop**: `nvidia-smi` đo được ~70 °C giữa các lượt, GPU có thể throttle; đo khi cắm sạc, không chạy app nặng khác.
 - **Vá starter cho Windows** (có test, 51/51 test pass): `servekit/server.py` tìm `llama-server.exe`, tắt server bằng `terminate()` thay vì SIGINT, thêm `$N22_SERVER_EXTRA` để truyền cờ; `steps/_common.py` ghi CPU/RAM/GPU trên Windows; `steps/3_quant.py` đọc output llama.cpp bằng UTF-8; `tools/get_models.py` thêm Qwen3-1.7B-BF16 và giữ file `.part` khi tải bị đứt (trước đây xoá file khi tải chưa xong).
